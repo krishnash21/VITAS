@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Account {
+  id String @id
+
+  stripeCustomerId       String?   @unique @map(name: "stripe_customer_id")
+  stripeSubscriptionId   String?   @unique @map(name: "stripe_subscription_id")
+  stripePriceId          String?   @map(name: "stripe_price_id")
+  stripeCurrentPeriodEnd DateTime? @map(name: "stripe_current_period_end")
+}
+
+model Project {
+  id String @id @default(cuid())
+
+  userId String
+
+  name        String  @unique
+  displayName String
+  displayUrl  String?
+
+  bannerImageUrl String?
+  fee            Int     @default(0)
+
+  from DateTime?
+  to   DateTime?
+
+  members Member[]
+}
+
+model Member {
+  id Int @id @default(autoincrement())
+
+  name     String
+  username String
+  position String
+
+  email String?
+
+  project   Project @relation(references: [id], fields: [projectId], onDelete: Cascade)
+  projectId String
+
+  @@map("Members")
+}
